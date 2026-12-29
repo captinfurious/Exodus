@@ -190,9 +190,6 @@ export default function AddMoneyMenu({ open, onClose }) {
       >
         <header className="add-money__header">
           <div className="add-money__heading">
-            <span className="add-money__heading-icon" aria-hidden="true">
-              <Icon name="plus" size={18} />
-            </span>
             <div>
               <h2 className="add-money__title" id="add-money-title">Add money</h2>
               <p className="add-money__subtitle">Add funds to your wallet</p>
@@ -207,17 +204,6 @@ export default function AddMoneyMenu({ open, onClose }) {
             <Icon name="close" size={18} />
           </button>
         </header>
-
-        <div className="add-money__balances">
-          <div className="add-money__balance">
-            <span className="add-money__balance-label">Cash balance</span>
-            <span className="add-money__balance-value">{formatUsd(cashUsd)}</span>
-          </div>
-          <div className="add-money__balance">
-            <span className="add-money__balance-label">Total portfolio</span>
-            <span className="add-money__balance-value">{formatUsd(totalUsd)}</span>
-          </div>
-        </div>
 
         {success ? (
           <div className="add-money__success" role="status" aria-live="polite">

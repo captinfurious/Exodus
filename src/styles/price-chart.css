@@ -23,6 +23,11 @@
 
 .price-chart__axis text {
   user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-chart__dot {
+  pointer-events: none;
 }
 
 .price-chart__empty {

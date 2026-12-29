@@ -6,7 +6,21 @@ import '../styles/settings.css'
 
 const SETTINGS_KEY = 'exodus-clone-settings-v1'
 const DISPLAY_UNITS = ['USD', 'BTC', 'ETH']
-const DEFAULT_SETTINGS = { label: 'Main Wallet', unit: 'USD', hideBalances: false }
+const PERSONALIZE_OPTIONS = ['None', 'Midnight', 'Nebula']
+const PERSONALIZE_ROWS = [
+  { key: 'colors', label: 'Colors', note: 'Tint the app background.' },
+  { key: 'textures', label: 'Textures', note: 'Layer a texture over the background.' },
+  { key: 'skins', label: 'Skins', note: 'Apply a full visual theme.' },
+]
+const DEFAULT_SETTINGS = {
+  label: 'Main Wallet',
+  unit: 'USD',
+  hideBalances: false,
+  colors: 'None',
+  textures: 'None',
+  skins: 'None',
+  advancedMode: false,
+}
 
 function readStoredSettings() {
   try {
@@ -18,6 +32,10 @@ function readStoredSettings() {
       label: typeof parsed.label === 'string' ? parsed.label : DEFAULT_SETTINGS.label,
       unit: DISPLAY_UNITS.includes(parsed.unit) ? parsed.unit : DEFAULT_SETTINGS.unit,
       hideBalances: Boolean(parsed.hideBalances),
+      colors: PERSONALIZE_OPTIONS.includes(parsed.colors) ? parsed.colors : DEFAULT_SETTINGS.colors,
+      textures: PERSONALIZE_OPTIONS.includes(parsed.textures) ? parsed.textures : DEFAULT_SETTINGS.textures,
+      skins: PERSONALIZE_OPTIONS.includes(parsed.skins) ? parsed.skins : DEFAULT_SETTINGS.skins,
+      advancedMode: Boolean(parsed.advancedMode),
     }
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -64,7 +82,7 @@ export default function SettingsScreen({ onNavigate }) {
   const confirmButtonRef = useRef(null)
   const copyTimerRef = useRef(null)
 
-  const { label, unit, hideBalances } = settings
+  const { label, unit, hideBalances, advancedMode } = settings
 
   const update = (patch) => {
     const next = { ...settings, ...patch }
@@ -148,7 +166,7 @@ export default function SettingsScreen({ onNavigate }) {
             <h2 className="settings-panel-title" id="settings-wallet-title">
               Wallet
             </h2>
-            <span className="settings-panel-meta">Standard</span>
+            <span className="settings-panel-meta">{advancedMode ? 'Advanced' : 'Standard'}</span>
           </header>
 
           <div className="settings-rows">
@@ -185,11 +203,74 @@ export default function SettingsScreen({ onNavigate }) {
                 Your wallet address
               </span>
             </div>
+
+            <div className="settings-row">
+              <div className="settings-row-main">
+                <span className="settings-row-title" id="settings-advanced-label">
+                  Advanced Wallet Mode
+                </span>
+                <span className="settings-row-note">
+                  Vertical wallet layout with a menu of advanced features.
+                </span>
+              </div>
+              <div className="settings-row-aside">
+                <button
+                  type="button"
+                  role="switch"
+                  className="settings-switch"
+                  aria-checked={advancedMode}
+                  aria-labelledby="settings-advanced-label"
+                  onClick={() => update({ advancedMode: !advancedMode })}
+                >
+                  <span className="settings-switch-track" aria-hidden="true">
+                    <span className="settings-switch-knob" />
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {copyState === 'failed' && (
             <p className="settings-hint">Select the address above and copy it by hand.</p>
           )}
+        </section>
+
+        <section className="settings-panel" aria-labelledby="settings-personalize-title">
+          <header className="settings-panel-head">
+            <h2 className="settings-panel-title" id="settings-personalize-title">
+              Personalize
+            </h2>
+          </header>
+
+          <div className="settings-rows">
+            {PERSONALIZE_ROWS.map(({ key, label: rowLabel, note }) => (
+              <div className="settings-row" key={key}>
+                <div className="settings-row-main">
+                  <label className="settings-row-title" htmlFor={`settings-${key}`}>
+                    {rowLabel}
+                  </label>
+                  <span className="settings-row-note">{note}</span>
+                </div>
+                <div className="settings-row-aside">
+                  <span className="settings-select-wrap">
+                    <select
+                      id={`settings-${key}`}
+                      className="settings-select"
+                      value={settings[key]}
+                      onChange={(event) => update({ [key]: event.target.value })}
+                    >
+                      {PERSONALIZE_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevronDown" size={14} className="settings-select-icon" />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="settings-panel" aria-labelledby="settings-display-title">

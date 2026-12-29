@@ -5,9 +5,12 @@ import { formatUsd, formatCrypto } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
 import '../styles/buy.css'
 
+const MODES = ['Buy', 'Sell']
+
 export default function BuyScreen({ onNavigate, assetId }) {
   const { assets, holdings, cashUsd, buyAsset, sellAsset } = usePortfolio()
 
+  const [mode, setMode] = useState('Buy')
   const [selectedId, setSelectedId] = useState(() => {
     if (assetId && getAsset(assetId)) return assetId
     return assets[0]?.id || 'bitcoin'
@@ -79,140 +82,143 @@ export default function BuyScreen({ onNavigate, assetId }) {
 
   return (
     <section className="buy-screen">
-      <div className="buy-head">
-        <h2 className="buy-title">Buy &amp; Sell</h2>
-        <p className="buy-subtitle">
-          Trade crypto using your cash balance
-        </p>
+      <div className="buy-tabs" role="tablist" aria-label="Buy or sell">
+        {MODES.map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            className={`buy-tab${mode === m ? ' is-active' : ''}`}
+            onClick={() => setMode(m)}
+          >
+            {m}
+          </button>
+        ))}
       </div>
 
       <div className="buy-cash-bar">
-        <div className="buy-cash-info">
-          <Icon name="wallet" size={18} className="buy-cash-icon" />
-          <span className="buy-cash-label">Cash balance</span>
-          <span className="buy-cash-value">{formatUsd(cashUsd)}</span>
-        </div>
+        <span className="buy-cash-label">Cash balance</span>
+        <span className="buy-cash-value">{formatUsd(cashUsd)}</span>
         <button
           type="button"
           className="buy-add-money"
           onClick={() => onNavigate?.('add-money')}
         >
-          <Icon name="plus" size={16} />
-          Add money
+          Add Money
         </button>
       </div>
 
-      <div className="buy-asset-picker">
-        <span className="buy-picker-label">Asset</span>
-        <div className="buy-picker-list">
-          {assets.map((asset) => {
-            const active = asset.id === selectedId
-            return (
-              <button
-                key={asset.id}
-                type="button"
-                className={`buy-picker-btn${active ? ' is-active' : ''}`}
-                onClick={() => selectAsset(asset.id)}
-                title={asset.name}
-              >
-                <img
-                  src={asset.logo}
-                  alt={asset.symbol}
-                  className="buy-picker-logo"
+      <div className="buy-card">
+        <div className="buy-asset-picker">
+          <span className="buy-picker-label">Asset</span>
+          <div className="buy-picker-list">
+            {assets.map((asset) => {
+              const active = asset.id === selectedId
+              return (
+                <button
+                  key={asset.id}
+                  type="button"
+                  className={`buy-picker-btn${active ? ' is-active' : ''}`}
+                  onClick={() => selectAsset(asset.id)}
+                  title={asset.name}
+                >
+                  <img
+                    src={asset.logo}
+                    alt={asset.symbol}
+                    className="buy-picker-logo"
+                  />
+                  <span className="buy-picker-symbol">{asset.symbol}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="buy-selected-asset">
+          <img src={selected.logo} alt={selected.symbol} className="buy-asset-logo" />
+          <div className="buy-asset-meta">
+            <span className="buy-asset-name">{selected.name}</span>
+            <span className="buy-asset-price">{formatUsd(selected.price)} USD</span>
+          </div>
+          <div className="buy-asset-holding">
+            <span className="buy-asset-holding-label">Holdings</span>
+            <span
+              className="buy-asset-holding-value"
+              style={{ color: selected.color }}
+            >
+              {formatCrypto(holding, selected.symbol)}
+            </span>
+          </div>
+        </div>
+
+        {mode === 'Buy' ? (
+          <div className="buy-section">
+            <label className="buy-field">
+              <span className="buy-field-label">You pay (USD)</span>
+              <div className="buy-input-row">
+                <span className="buy-input-prefix">$</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="buy-input"
+                  value={buyUsd}
+                  onChange={(e) => setBuyUsd(e.target.value)}
+                  placeholder="0.00"
+                  inputMode="decimal"
                 />
-                <span className="buy-picker-symbol">{asset.symbol}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="buy-selected-asset">
-        <img src={selected.logo} alt={selected.symbol} className="buy-asset-logo" />
-        <div className="buy-asset-meta">
-          <span className="buy-asset-name">{selected.name}</span>
-          <span className="buy-asset-price">{formatUsd(selected.price)}</span>
-        </div>
-        <div className="buy-asset-holding">
-          <span className="buy-asset-holding-label">Holdings</span>
-          <span className="buy-asset-holding-value">
-            {formatCrypto(holding, selected.symbol)}
-          </span>
-        </div>
-      </div>
-
-      <div className="buy-panels">
-        <div className="buy-panel">
-          <h3 className="buy-panel-title">
-            <Icon name="arrowDown" size={16} />
-            Buy
-          </h3>
-          <label className="buy-field">
-            <span className="buy-field-label">You pay (USD)</span>
-            <div className="buy-input-row">
-              <span className="buy-input-prefix">$</span>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                className="buy-input"
-                value={buyUsd}
-                onChange={(e) => setBuyUsd(e.target.value)}
-                placeholder="0.00"
-                inputMode="decimal"
-              />
+              </div>
+            </label>
+            <div className="buy-estimate">
+              <span className="buy-estimate-label">You receive</span>
+              <span
+                className="buy-estimate-value"
+                style={{ color: buyEstimate != null ? selected.color : undefined }}
+              >
+                {buyEstimate != null
+                  ? formatCrypto(buyEstimate, selected.symbol)
+                  : `0 ${selected.symbol}`}
+              </span>
             </div>
-          </label>
-          <div className="buy-estimate">
-            <span className="buy-estimate-label">You receive</span>
-            <span className="buy-estimate-value">
-              {buyEstimate != null
-                ? formatCrypto(buyEstimate, selected.symbol)
-                : `0 ${selected.symbol}`}
-            </span>
+            <button type="button" className="buy-action" onClick={handleBuy}>
+              BUY {selected.symbol}
+            </button>
           </div>
-          <button type="button" className="buy-action buy-action-primary" onClick={handleBuy}>
-            <Icon name="buy" size={16} />
-            Buy {selected.symbol}
-          </button>
-        </div>
-
-        <div className="buy-panel">
-          <h3 className="buy-panel-title">
-            <Icon name="arrowUp" size={16} />
-            Sell
-          </h3>
-          <label className="buy-field">
-            <span className="buy-field-label">
-              You sell ({selected.symbol})
-            </span>
-            <div className="buy-input-row">
-              <input
-                type="number"
-                min="0"
-                step="any"
-                className="buy-input"
-                value={sellAmount}
-                onChange={(e) => setSellAmount(e.target.value)}
-                placeholder="0.00"
-                inputMode="decimal"
-              />
-              <span className="buy-input-suffix">{selected.symbol}</span>
+        ) : (
+          <div className="buy-section">
+            <label className="buy-field">
+              <span className="buy-field-label">
+                You sell ({selected.symbol}) — holding {formatCrypto(holding, selected.symbol)}
+              </span>
+              <div className="buy-input-row">
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="buy-input"
+                  value={sellAmount}
+                  onChange={(e) => setSellAmount(e.target.value)}
+                  placeholder="0.00"
+                  inputMode="decimal"
+                />
+                <span className="buy-input-suffix">{selected.symbol}</span>
+              </div>
+            </label>
+            <div className="buy-estimate">
+              <span className="buy-estimate-label">You receive</span>
+              <span
+                className="buy-estimate-value"
+                style={{ color: sellUsdEstimate != null ? selected.color : undefined }}
+              >
+                {sellUsdEstimate != null ? formatUsd(sellUsdEstimate) : '$0.00'}
+              </span>
             </div>
-          </label>
-          <div className="buy-estimate">
-            <span className="buy-estimate-label">You receive</span>
-            <span className="buy-estimate-value">
-              {sellUsdEstimate != null
-                ? formatUsd(sellUsdEstimate)
-                : '$0.00'}
-            </span>
+            <button type="button" className="buy-action" onClick={handleSell}>
+              SELL {selected.symbol}
+            </button>
           </div>
-          <button type="button" className="buy-action buy-action-secondary" onClick={handleSell}>
-            <Icon name="send" size={16} />
-            Sell {selected.symbol}
-          </button>
-        </div>
+        )}
       </div>
 
       {message && (

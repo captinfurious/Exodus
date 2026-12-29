@@ -62,7 +62,14 @@ function smoothPath(points, left, right, top, bottom, domMin, domMax) {
   return d
 }
 
-export default function PriceChart({ asset, points, height = 220, showAxis = false }) {
+export default function PriceChart({
+  asset,
+  points,
+  height = 220,
+  showAxis = false,
+  bare = false,
+  color,
+}) {
   const [hoverIndex, setHoverIndex] = useState(null)
   const gradientId = useId()
 
@@ -84,22 +91,30 @@ export default function PriceChart({ asset, points, height = 220, showAxis = fal
 
   const last = series[series.length - 1]
   const up = last >= series[0]
-  const color = up ? 'var(--green)' : 'var(--red)'
+  const lineColor = color ?? asset?.color ?? (up ? 'var(--green)' : 'var(--red)')
   const min = Math.min(...series)
   const max = Math.max(...series)
   const pad = Math.max((max - min) * 0.28, 4)
   const domMin = min - pad
   const domMax = max + pad
 
-  const leftPad = showAxis ? 52 : 14
-  const rightPad = 14
-  const topPad = 10
-  const bottomPad = showAxis ? 26 : 10
+  const axis = showAxis && !bare
+  const leftPad = bare ? 0 : axis ? 64 : 14
+  const rightPad = bare ? 0 : 14
+  const topPad = bare ? 0 : 10
+  const bottomPad = bare ? 0 : axis ? 26 : 10
   const bottomY = height - bottomPad
+
+  const range = domMax - domMin || 1
+  const yOf = (value) =>
+    bottomY - ((value - domMin) / range) * (bottomY - topPad)
 
   const d = smoothPath(series, leftPad, rightPad, topPad, bottomY, domMin, domMax)
   const fillD = `${d} L ${xOf(series.length - 1, series.length, leftPad, rightPad)} ${bottomY} L ${xOf(0, series.length, leftPad, rightPad)} ${bottomY} Z`
-  const tooltipLeft = hoverIndex !== null ? ((xOf(hoverIndex, series.length, leftPad, rightPad) / VIRTUAL_WIDTH) * 100) : null
+  const tooltipLeft =
+    hoverIndex !== null
+      ? (xOf(hoverIndex, series.length, leftPad, rightPad) / VIRTUAL_WIDTH) * 100
+      : null
 
   const handleMouseMove = useCallback(
     (event) => {
@@ -116,6 +131,10 @@ export default function PriceChart({ asset, points, height = 220, showAxis = fal
 
   const handleMouseLeave = useCallback(() => setHoverIndex(null), [])
 
+  const hoverProps = bare
+    ? {}
+    : { onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave }
+
   return (
     <div className="price-chart" style={{ height }}>
       <svg
@@ -124,13 +143,12 @@ export default function PriceChart({ asset, points, height = 220, showAxis = fal
         height={height}
         viewBox={`0 0 ${VIRTUAL_WIDTH} ${height}`}
         preserveAspectRatio="none"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        {...hoverProps}
       >
         <defs>
           <linearGradient id={`price-chart-grad-${gradientId}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.42" />
-            <stop offset="100%" stopColor={color} stopOpacity="0" />
+            <stop offset="0%" stopColor={lineColor} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={lineColor} stopOpacity="0" />
           </linearGradient>
         </defs>
         <path
@@ -142,35 +160,46 @@ export default function PriceChart({ asset, points, height = 220, showAxis = fal
           className="price-chart__line"
           d={d}
           fill="none"
-          stroke={color}
-          strokeWidth="2"
+          stroke={lineColor}
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {showAxis && (
+        {!bare && hoverIndex !== null && (
+          <circle
+            className="price-chart__dot"
+            cx={xOf(hoverIndex, series.length, leftPad, rightPad)}
+            cy={yOf(series[hoverIndex])}
+            r="4"
+            fill={lineColor}
+            stroke="var(--bg)"
+            strokeWidth="2"
+          />
+        )}
+        {axis && (
           <g className="price-chart__axis">
             <text
               x={leftPad - 8}
               y={topPad + 10}
               textAnchor="end"
               fontSize="11"
-              fill="var(--text-muted)"
+              fill="var(--text-dim)"
             >
-              {max.toFixed(2)}
+              {formatUsd(max)}
             </text>
             <text
               x={leftPad - 8}
               y={bottomY - 4}
               textAnchor="end"
               fontSize="11"
-              fill="var(--text-muted)"
+              fill="var(--text-dim)"
             >
-              {min.toFixed(2)}
+              {formatUsd(min)}
             </text>
           </g>
         )}
       </svg>
-      {hoverIndex !== null && (
+      {!bare && hoverIndex !== null && (
         <div
           className="price-chart__tooltip price-chart__tooltip--open"
           style={{ left: `${tooltipLeft}%` }}

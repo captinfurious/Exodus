@@ -1,64 +1,8 @@
 .swap-screen {
   display: flex;
   flex-direction: column;
-  gap: 20px;
   width: 100%;
-  max-width: 560px;
-  padding: 4px 0 32px;
+  padding: 0 20px 32px;
   color: var(--text);
   font-family: var(--font);
-}
-
-.swap-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.swap-head-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius);
-  background: var(--accent-grad);
-  color: var(--text);
-  box-shadow: 0 6px 18px rgba(108, 92, 231, 0.32);
-}
-
-.swap-head-text {
-  min-width: 0;
-}
-
-.swap-title {
-  margin: 0;
-  font-size: 26px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.swap-subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.swap-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-@media (max-width: 720px) {
-  .swap-title {
-    font-size: 22px;
-  }
-
-  .swap-head-icon {
-    width: 40px;
-    height: 40px;
-  }
 }

@@ -64,7 +64,7 @@ app.whenReady().then(async () => {
     height: 840,
     minWidth: 980,
     minHeight: 640,
-    backgroundColor: '#0b0d13',
+    backgroundColor: '#0e0f11',
     autoHideMenuBar: true,
     title: 'Exodus',
     webPreferences: { contextIsolation: true },

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { PortfolioProvider } from './state/store.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import Sidebar from './components/Sidebar.jsx'
-import Header from './components/Header.jsx'
 import AddMoneyMenu from './components/AddMoneyMenu.jsx'
 import PortfolioScreen from './screens/PortfolioScreen.jsx'
 import AssetsScreen from './screens/AssetsScreen.jsx'
@@ -148,13 +147,15 @@ function Shell() {
 
   return (
     <div className="app-shell">
-      <Sidebar active={screen} onNavigate={navigate} />
-      <div className="app-main">
-        <Header title={getTitle(screen, assetId)} onOpenAddMoney={openAddMoney} />
-        <main className="app-content" key={screen === 'asset' ? `asset-${assetId}` : screen}>
-          {renderScreen(screen, assetId, navigate, openAddMoney)}
-        </main>
-      </div>
+      <Sidebar
+        active={screen}
+        assetId={assetId}
+        onNavigate={navigate}
+        onOpenAddMoney={() => setAddMoneyOpen(true)}
+      />
+      <main className="app-content" key={screen === 'asset' ? `asset-${assetId}` : screen}>
+        {renderScreen(screen, assetId, navigate, openAddMoney)}
+      </main>
       <AddMoneyMenu open={addMoneyOpen} onClose={closeAddMoney} />
     </div>
   )

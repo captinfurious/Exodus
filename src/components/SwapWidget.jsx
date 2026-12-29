@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { DEFAULT_ASSET } from '../data/assets.js';
-import { formatCrypto, formatUsd } from '../lib/format.js';
+import { formatUsd } from '../lib/format.js';
 import { usePortfolio } from '../state/store.jsx';
 import '../styles/swap-widget.css';
 
@@ -13,6 +13,12 @@ function resolveAssetId(assets, preferred, fallback) {
   return assets[0]?.id || '';
 }
 
+function plainNumber(n, digits = 8) {
+  const value = Number(n);
+  if (!Number.isFinite(value)) return '0';
+  return String(Number(value.toPrecision(digits)));
+}
+
 export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
   const { assets, holdings, swap } = usePortfolio();
   const [fromId, setFromId] = useState(() =>
@@ -22,8 +28,8 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
     resolveAssetId(assets, defaultTo, FALLBACK_TO),
   );
   const [amount, setAmount] = useState('');
+  const [preset, setPreset] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     const nextFrom = resolveAssetId(assets, defaultFrom, DEFAULT_ASSET);
@@ -36,8 +42,8 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
     setFromId(nextFrom);
     setToId(nextTo);
     setAmount('');
+    setPreset('');
     setError('');
-    setSuccess('');
   }, [assets, defaultFrom, defaultTo]);
 
   const fromAsset = useMemo(
@@ -50,39 +56,34 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
   );
 
   const storedBalance = Number(holdings[fromId]);
-  const available = Number.isFinite(storedBalance)
-    ? Math.max(0, storedBalance)
-    : 0;
+  const available = Number.isFinite(storedBalance) ? Math.max(0, storedBalance) : 0;
   const numericAmount = Number(amount);
   const hasValidAmount =
     amount !== '' && Number.isFinite(numericAmount) && numericAmount > 0;
   const rate =
-    fromAsset && toAsset && toAsset.price > 0
-      ? fromAsset.price / toAsset.price
-      : 0;
+    fromAsset && toAsset && toAsset.price > 0 ? fromAsset.price / toAsset.price : 0;
   const receiveAmount = hasValidAmount ? numericAmount * rate : 0;
   const fromUsd = hasValidAmount && fromAsset ? numericAmount * fromAsset.price : 0;
-
-  function clearFeedback() {
-    setError('');
-    setSuccess('');
-  }
+  const receiveUsd = hasValidAmount && toAsset ? receiveAmount * toAsset.price : 0;
 
   function handleFromChange(event) {
     setFromId(event.target.value);
     setAmount('');
-    clearFeedback();
+    setPreset('');
+    setError('');
   }
 
   function handleToChange(event) {
     setToId(event.target.value);
     setAmount('');
-    clearFeedback();
+    setPreset('');
+    setError('');
   }
 
   function handleAmountChange(event) {
     setAmount(event.target.value);
-    clearFeedback();
+    setPreset('');
+    setError('');
   }
 
   function handleReverse() {
@@ -90,17 +91,22 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
     setFromId(toId);
     setToId(fromId);
     setAmount('');
-    clearFeedback();
+    setPreset('');
+    setError('');
   }
 
-  function handleMax() {
-    setAmount(String(available));
-    clearFeedback();
+  const half = plainNumber(available / 2);
+  const all = plainNumber(available);
+
+  function applyPreset(value, key) {
+    setAmount(value);
+    setPreset(key);
+    setError('');
   }
 
   function handleSubmit(event) {
     event.preventDefault();
-    clearFeedback();
+    setError('');
 
     if (!fromAsset || !toAsset || fromId === toId) {
       setError('Choose two different assets to swap.');
@@ -120,113 +126,84 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
         return;
       }
 
-      setSuccess(
-        `Swapped ${formatCrypto(numericAmount, fromAsset.symbol)} for ${formatCrypto(receiveAmount, toAsset.symbol)}.`,
-      );
       setAmount('');
+      setPreset('');
       if (typeof onDone === 'function') onDone();
     } catch {
       setError('Swap failed. Try again.');
     }
   }
 
-  return (
-    <section className="swap-widget" aria-labelledby="swap-widget-title">
-      <div className="swap-widget__header">
-        <div>
-          <h2 id="swap-widget-title">Swap assets</h2>
-          <p>Exchange one asset for another at the current rate.</p>
-        </div>
-        <span className="swap-widget__mark" aria-hidden="true">
-          <Icon name="swap" size={22} />
+  function renderPill(asset, id, onChange, disabledId) {
+    return (
+      <div className="swap-widget__asset-control">
+        <span className="swap-widget__asset-summary" aria-hidden="true">
+          {asset && (
+            <img
+              className="swap-widget__asset-logo"
+              src={asset.logo}
+              alt=""
+              width={36}
+              height={36}
+            />
+          )}
+          <span className="swap-widget__asset-symbol">{asset?.symbol || '—'}</span>
+        </span>
+        <select
+          id={`swap-${id}`}
+          value={id === 'from' ? fromId : toId}
+          onChange={onChange}
+          disabled={assets.length === 0}
+          aria-label={id === 'from' ? 'Asset to swap from' : 'Asset to swap to'}
+        >
+          {assets.map((option) => (
+            <option
+              key={option.id}
+              value={option.id}
+              disabled={option.id === disabledId}
+            >
+              {option.symbol} - {option.name}
+            </option>
+          ))}
+        </select>
+        <span className="swap-widget__select-icon" aria-hidden="true">
+          <Icon name="chevronDown" size={16} />
         </span>
       </div>
+    );
+  }
 
+  return (
+    <section className="swap-widget" aria-label="Exchange">
       <form className="swap-widget__form" onSubmit={handleSubmit} noValidate>
-        <div className="swap-widget__field">
-          <div className="swap-widget__label-row">
-            <label htmlFor="swap-from">From</label>
-            <span className="swap-widget__balance">
-              Available balance:{' '}
-              <strong>{formatCrypto(available, fromAsset?.symbol || '')}</strong>
-            </span>
-          </div>
-
-          <div className="swap-widget__asset-control">
-            <div className="swap-widget__asset-summary" aria-hidden="true">
-              {fromAsset && (
-                <img
-                  className="swap-widget__asset-logo"
-                  src={fromAsset.logo}
-                  alt=""
-                  width={32}
-                  height={32}
-                />
-              )}
-              <span>
-                <strong>{fromAsset?.symbol || 'Select asset'}</strong>
-                <small>{fromAsset?.name || 'No asset selected'}</small>
+        <div className="swap-widget__half">
+          <p className="swap-widget__label">
+            I have: {plainNumber(available)} {fromAsset?.name || ''}
+          </p>
+          <div className="swap-widget__row">
+            {renderPill(fromAsset, 'from', handleFromChange, toId)}
+            <div className="swap-widget__amount">
+              <label className="swap-widget__sr-only" htmlFor="swap-amount">
+                Amount to swap
+              </label>
+              <input
+                id="swap-amount"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0.00"
+                value={amount}
+                onChange={handleAmountChange}
+                style={{ color: fromAsset?.color }}
+              />
+              <span className="swap-widget__sub">
+                {hasValidAmount && fromAsset ? `≈ ${formatUsd(fromUsd)}` : '≈ $0.00'}
               </span>
             </div>
-            <select
-              id="swap-from"
-              value={fromId}
-              onChange={handleFromChange}
-              disabled={assets.length === 0}
-            >
-              {assets.map((asset) => (
-                <option
-                  key={asset.id}
-                  value={asset.id}
-                  disabled={asset.id === toId}
-                >
-                  {asset.symbol} - {asset.name}
-                </option>
-              ))}
-            </select>
-            <span className="swap-widget__select-icon" aria-hidden="true">
-              <Icon name="chevronDown" size={18} />
-            </span>
-          </div>
-
-          <div className="swap-widget__amount-row">
-            <label className="swap-widget__sr-only" htmlFor="swap-amount">
-              Amount to swap
-            </label>
-            <input
-              id="swap-amount"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
-              value={amount}
-              onChange={handleAmountChange}
-              aria-describedby="swap-amount-help"
-            />
-            <span className="swap-widget__amount-symbol">
-              {fromAsset?.symbol || ''}
-            </span>
-          </div>
-
-          <div className="swap-widget__field-footer">
-            <span id="swap-amount-help">
-              {hasValidAmount && fromAsset
-                ? formatUsd(fromUsd)
-                : 'Enter an amount'}
-            </span>
-            <button
-              type="button"
-              className="swap-widget__max"
-              onClick={handleMax}
-              disabled={available <= 0}
-            >
-              Max
-            </button>
           </div>
         </div>
 
-        <div className="swap-widget__direction">
-          <span aria-hidden="true" />
+        <div className="swap-widget__seam">
           <button
             type="button"
             className="swap-widget__reverse"
@@ -234,94 +211,70 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
             disabled={!fromId || !toId}
             aria-label="Reverse swap direction"
           >
-            <Icon name="swap" size={18} />
+            <Icon name="swap" size={16} />
           </button>
-          <span aria-hidden="true" />
         </div>
 
-        <div className="swap-widget__field">
-          <div className="swap-widget__label-row">
-            <label htmlFor="swap-to">To</label>
-            <span className="swap-widget__balance">Estimated receive amount</span>
-          </div>
-
-          <div className="swap-widget__asset-control">
-            <div className="swap-widget__asset-summary" aria-hidden="true">
-              {toAsset && (
-                <img
-                  className="swap-widget__asset-logo"
-                  src={toAsset.logo}
-                  alt=""
-                  width={32}
-                  height={32}
-                />
-              )}
-              <span>
-                <strong>{toAsset?.symbol || 'Select asset'}</strong>
-                <small>{toAsset?.name || 'No asset selected'}</small>
+        <div className="swap-widget__half">
+          <p className="swap-widget__label">I want {toAsset?.name || ''}</p>
+          <div className="swap-widget__row">
+            {renderPill(toAsset, 'to', handleToChange, fromId)}
+            <div className="swap-widget__amount">
+              <div
+                className="swap-widget__output"
+                style={{ color: toAsset?.color }}
+                aria-live="polite"
+              >
+                {plainNumber(receiveAmount)}
+              </div>
+              <span className="swap-widget__sub">
+                {hasValidAmount && toAsset ? `≈ ${formatUsd(receiveUsd)}` : '≈ $0.00'}
               </span>
             </div>
-            <select
-              id="swap-to"
-              value={toId}
-              onChange={handleToChange}
-              disabled={assets.length === 0}
-            >
-              {assets.map((asset) => (
-                <option
-                  key={asset.id}
-                  value={asset.id}
-                  disabled={asset.id === fromId}
-                >
-                  {asset.symbol} - {asset.name}
-                </option>
-              ))}
-            </select>
-            <span className="swap-widget__select-icon" aria-hidden="true">
-              <Icon name="chevronDown" size={18} />
-            </span>
-          </div>
-
-          <div className="swap-widget__output" aria-live="polite">
-            <strong>{formatCrypto(receiveAmount, toAsset?.symbol || '')}</strong>
-            <small>
-              {hasValidAmount && fromAsset && toAsset
-                ? formatUsd(fromUsd)
-                : 'Enter an amount to see the estimate'}
-            </small>
           </div>
         </div>
 
-        <div className="swap-widget__rate">
-          <span>Rate</span>
-          <strong>
-            {fromAsset && toAsset
-              ? `1 ${fromAsset.symbol} = ${formatCrypto(rate, toAsset.symbol)}`
-              : 'Choose assets'}
-          </strong>
-        </div>
-
-        {error && (
-          <div
-            className="swap-widget__message swap-widget__message--error"
-            role="alert"
-          >
-            <span aria-hidden="true">
-              <Icon name="warning" size={18} />
+        {hasValidAmount && fromAsset && toAsset && (
+          <div className="swap-widget__banner">
+            <Icon name="zap" size={14} className="swap-widget__banner-icon" />
+            <span>
+              You will receive ≈ {formatUsd(receiveUsd)} in {toAsset.symbol}
             </span>
-            <span>{error}</span>
           </div>
         )}
 
-        {success && (
-          <div
-            className="swap-widget__message swap-widget__message--success"
-            role="status"
+        <div className="swap-widget__segments" role="group" aria-label="Amount presets">
+          <button
+            type="button"
+            className={`swap-widget__segment${preset === 'min' ? ' is-active' : ''}`}
+            onClick={() => applyPreset('', 'min')}
           >
+            MIN
+          </button>
+          <button
+            type="button"
+            className={`swap-widget__segment${preset === 'half' ? ' is-active' : ''}`}
+            onClick={() => applyPreset(half, 'half')}
+            disabled={available <= 0}
+          >
+            HALF
+          </button>
+          <button
+            type="button"
+            className={`swap-widget__segment${preset === 'all' ? ' is-active' : ''}`}
+            onClick={() => applyPreset(all, 'all')}
+            disabled={available <= 0}
+          >
+            ALL
+          </button>
+        </div>
+
+        {error && (
+          <div className="swap-widget__error" role="alert">
             <span aria-hidden="true">
-              <Icon name="check" size={18} />
+              <Icon name="warning" size={16} />
             </span>
-            <span>{success}</span>
+            <span>{error}</span>
           </div>
         )}
 
@@ -330,13 +283,12 @@ export default function SwapWidget({ defaultFrom, defaultTo, onDone }) {
           className="swap-widget__submit"
           disabled={!fromAsset || !toAsset || fromId === toId}
         >
-          <span aria-hidden="true">
-            <Icon name="swap" size={20} />
-          </span>
-          Swap
+          EXCHANGE
         </button>
-        <p className="swap-widget__disclaimer">
-          Rates are locked at the time of the swap.
+
+        <p className="swap-widget__rate">
+          1 {fromAsset?.symbol || '—'} = {plainNumber(rate)}{' '}
+          {toAsset?.symbol || '—'}
         </p>
       </form>
     </section>

@@ -5,40 +5,41 @@
 
 :root {
   /* Surfaces */
-  --bg: #0b0d13;
-  --bg-elevated: #12151f;
-  --panel: #161a26;
-  --panel-2: #1c2130;
+  --bg: #0e0f11;
+  --bg-elevated: #08090b;
+  --panel: #17181c;
+  --panel-2: #1e1f24;
 
   /* Borders */
-  --border: #232a3a;
-  --border-strong: #2f3850;
+  --border: #26272c;
+  --border-strong: #33343a;
 
   /* Text */
-  --text: #eef1f7;
-  --text-muted: #8b93a7;
-  --text-dim: #5b6479;
+  --text: #f2f2f3;
+  --text-muted: #9a9da5;
+  --text-dim: #6b6e76;
 
   /* Accent */
-  --accent: #6c5ce7;
-  --accent-2: #4b7bec;
-  --accent-grad: linear-gradient(135deg, #6c5ce7, #4b7bec);
+  --accent: #7b3fe4;
+  --accent-2: #b26fd6;
+  --accent-grad: linear-gradient(90deg, #b26fd6 0%, #7b3fe4 55%, #652fe8 100%);
 
   /* Semantic */
-  --green: #16c784;
-  --red: #ea3943;
-  --yellow: #f5b942;
+  --green: #2ebd5a;
+  --red: #e5484d;
+  --cyan: #19b8d8;
 
   /* Radii */
   --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
 
   /* Type */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Layout */
-  --sidebar-w: 232px;
+  --topbar-h: 60px;
 }
 
 /* Dark baseline — global.css layers the app gradient on top. */

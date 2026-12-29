@@ -33,13 +33,7 @@ body {
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  background:
-    radial-gradient(
-      1100px 520px at 85% -10%,
-      color-mix(in srgb, var(--accent) 6%, transparent),
-      transparent 65%
-    ),
-    var(--bg);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -152,7 +146,7 @@ h6 { font-size: 13px; }
 
 .app-shell {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   height: 100vh;
   min-height: 100vh;
   overflow: hidden;
@@ -171,7 +165,7 @@ h6 { font-size: 13px; }
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 24px 28px 48px;
+  padding: 28px 36px 48px;
 }
 
 /* ------------------------------------------------------------------

@@ -13,12 +13,12 @@
 }
 
 .add-money {
-  width: min(520px, 100%);
+  width: min(480px, 100%);
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
   font-family: var(--font);
   color: var(--text);
@@ -37,19 +37,7 @@
 .add-money__heading {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-.add-money__heading-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  border-radius: var(--radius);
-  background: var(--accent-grad);
-  color: #fff;
+  gap: 8px;
 }
 
 .add-money__title {
@@ -87,37 +75,6 @@
   background: var(--panel);
 }
 
-.add-money__balances {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 0 24px 18px;
-}
-
-.add-money__balance {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.add-money__balance-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-dim);
-}
-
-.add-money__balance-value {
-  font-size: 17px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .add-money__body {
   padding: 0 24px 24px;
 }
@@ -130,7 +87,7 @@
   margin-bottom: 18px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
 }
 
 .add-money__tab {
@@ -193,10 +150,10 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  height: 46px;
-  background: var(--bg-elevated);
+  height: 48px;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   transition: border-color 140ms ease;
 }
 
@@ -241,11 +198,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 52px;
   padding: 0 14px;
-  background: var(--bg-elevated);
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -346,6 +302,8 @@
   font-family: inherit;
   font-size: 14.5px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   cursor: pointer;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 32%, transparent);
   transition: filter 140ms ease, transform 140ms ease;
@@ -412,7 +370,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   .add-money__backdrop {
     align-items: flex-end;
     padding: 12px;
@@ -420,10 +378,6 @@
 
   .add-money__header {
     padding: 18px 18px 14px;
-  }
-
-  .add-money__balances {
-    padding: 0 18px 14px;
   }
 
   .add-money__body {

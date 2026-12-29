@@ -22,10 +22,74 @@ const PATHS = {
   ),
   buy: (
     <>
-      <circle cx="9" cy="20" r="1.5" />
-      <circle cx="18" cy="20" r="1.5" />
-      <path d="M2 3h2.5l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h8.7a1.5 1.5 0 0 0 1.5-1.2L20.5 7H5.5" />
+      <polygon points="6,1 18,1 23,12 18,23 6,23 1,12" />
+      <path d="M12 8v8" />
+      <path d="M8 12h8" />
     </>
+  ),
+  navPortfolio: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#F7931A" strokeWidth="4" strokeDasharray="12.6 43.95" transform="rotate(-90 12 12)" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#8B5CF6" strokeWidth="4" strokeDasharray="12.6 43.95" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#3FA9F5" strokeWidth="4" strokeDasharray="12.6 43.95" transform="rotate(90 12 12)" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#2EBD5A" strokeWidth="4" strokeDasharray="12.6 43.95" transform="rotate(180 12 12)" />
+    </>
+  ),
+  navWallet: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="#7B5CFF" stroke="none" />
+      <circle cx="16.5" cy="14" r="2" fill="#F5A623" stroke="none" />
+    </>
+  ),
+  navExchange: (
+    <>
+      <path d="M2.5 5.5H12.5V2L21.5 7.2 12.5 12.4V9H2.5Z" fill="#F5A623" stroke="none" />
+      <path d="M21.5 18.5H11.5V22L2.5 16.8 11.5 11.6V15H21.5Z" fill="#3FA9F5" stroke="none" />
+    </>
+  ),
+  navBuy: (
+    <>
+      <defs>
+        <linearGradient id="navBuyGrad" x1="1" y1="1" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3FA9F5" />
+          <stop offset="1" stopColor="#7B3FE4" />
+        </linearGradient>
+      </defs>
+      <polygon points="6,1 18,1 23,12 18,23 6,23 1,12" fill="none" stroke="url(#navBuyGrad)" />
+      <path d="M12 8v8" stroke="#FFFFFF" />
+      <path d="M8 12h8" stroke="#FFFFFF" />
+    </>
+  ),
+  navMarkets: (
+    <>
+      <defs>
+        <linearGradient id="navMarketsGrad" x1="3" y1="12" x2="21" y2="12" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3FA9F5" />
+          <stop offset="1" stopColor="#F5A623" />
+        </linearGradient>
+      </defs>
+      <path d="m3 18 6-6 4 3 8-9" fill="none" stroke="url(#navMarketsGrad)" />
+      <path d="M15.5 6H21v5.5" fill="none" stroke="url(#navMarketsGrad)" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  support: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="m5.64 5.64 3.54 3.54" />
+      <path d="m14.83 9.17 3.53-3.53" />
+      <path d="m14.83 14.83 3.53 3.53" />
+      <path d="m9.17 14.83-3.53 3.53" />
+    </>
+  ),
+  zap: (
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
   ),
   portfolio: (
     <>

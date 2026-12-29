@@ -88,6 +88,7 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
   const [amount, setAmount] = useState('1');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const [linkFeedback, setLinkFeedback] = useState('');
   const [feedback, setFeedback] = useState(null);
   const copyTimer = useRef(null);
 
@@ -101,6 +102,7 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
   useEffect(() => {
     setCopied(false);
     setCopyError('');
+    setLinkFeedback('');
     setFeedback(null);
     if (copyTimer.current) clearTimeout(copyTimer.current);
   }, [selectedId]);
@@ -169,7 +171,7 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
       )}
 
       <header className="recv-header">
-        <h1>Receive</h1>
+        <h1>Receive {asset.symbol}</h1>
         <p>Share your address to receive {asset.name} ({asset.symbol}).</p>
       </header>
 
@@ -199,6 +201,46 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
           Current balance: <strong>{formatCrypto(balance, asset.symbol)}</strong>
         </p>
 
+        <label className="recv-label" htmlFor="recv-address">Wallet address</label>
+        <div className="recv-address-field">
+          <code id="recv-address" className="recv-address">{address}</code>
+          <button
+            type="button"
+            className={copied ? 'recv-copy-btn is-copied' : 'recv-copy-btn'}
+            onClick={handleCopy}
+            aria-label={copied ? 'Copied' : 'Copy address'}
+            title={copied ? 'Copied' : 'Copy address'}
+          >
+            <Icon name={copied ? 'check' : 'copy'} size={18} />
+          </button>
+        </div>
+        {copyError && <p className="recv-error" role="alert">{copyError}</p>}
+
+        <div className="recv-link-actions">
+          <button
+            type="button"
+            className="recv-link-btn"
+            onClick={() => setLinkFeedback('Email sharing is not available in this wallet.')}
+          >
+            Email address
+          </button>
+          <button
+            type="button"
+            className="recv-link-btn"
+            onClick={() => setLinkFeedback('Block explorer links are not available in this wallet.')}
+          >
+            View on block explorer
+          </button>
+        </div>
+        {linkFeedback && <p className="recv-link-feedback" role="status">{linkFeedback}</p>}
+
+        <p className="recv-warning">
+          <Icon name="warning" size={16} />
+          <span>Only send {asset.symbol} to this address.</span>
+        </p>
+      </section>
+
+      <section className="recv-card">
         <div className="recv-qr-wrap">
           <div
             className="recv-qr"
@@ -216,28 +258,6 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
         </div>
         <p className="recv-qr-note">QR code for your wallet address</p>
 
-        <label className="recv-label" htmlFor="recv-address">Wallet address</label>
-        <div className="recv-address-row">
-          <code id="recv-address" className="recv-address">{address}</code>
-          <button
-            type="button"
-            className={copied ? 'recv-copy-btn is-copied' : 'recv-copy-btn'}
-            onClick={handleCopy}
-            aria-live="polite"
-          >
-            <Icon name={copied ? 'check' : 'copy'} size={18} />
-            <span>{copied ? 'Copied' : 'Copy'}</span>
-          </button>
-        </div>
-        {copyError && <p className="recv-error" role="alert">{copyError}</p>}
-
-        <p className="recv-warning">
-          <Icon name="warning" size={16} />
-          <span>Only send {asset.symbol} to this address.</span>
-        </p>
-      </section>
-
-      <section className="recv-card">
         <h2 className="recv-section-title">Incoming payment</h2>
         <p className="recv-section-sub">Record a payment you received in {asset.symbol}.</p>
 
@@ -259,38 +279,16 @@ export default function ReceiveScreen({ onNavigate, assetId }) {
           <p className="recv-estimate">≈ {formatUsd(estimatedUsd)}</p>
         )}
 
-        <div className="recv-presets" aria-label="Amount presets">
-          {['0.1', '1', '10'].map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              className={amount === preset ? 'recv-preset is-active' : 'recv-preset'}
-              onClick={() => { setAmount(preset); setFeedback(null); }}
-            >
-              {preset} {asset.symbol}
-            </button>
-          ))}
-        </div>
-
-        <button type="button" className="recv-simulate-btn" onClick={handleSimulate}>
-          <Icon name="receive" size={20} />
-          <span>Record incoming payment</span>
-        </button>
-
         {feedback && (
-          <p
-            className={feedback.kind === 'error' ? 'recv-feedback is-error' : 'recv-feedback is-success'}
-            role={feedback.kind === 'error' ? 'alert' : 'status'}
-          >
-            <Icon name={feedback.kind === 'error' ? 'warning' : 'check'} size={16} />
-            <span>{feedback.message}</span>
-            {feedback.kind === 'success' && onNavigate && (
-              <button type="button" className="recv-feedback-link" onClick={() => onNavigate('asset', asset.id)}>
-                View asset
-              </button>
-            )}
+          <p className={`recv-feedback is-${feedback.kind}`} role="status">
+            {feedback.message}
           </p>
         )}
+
+        <button type="button" className="recv-simulate-btn" onClick={handleSimulate}>
+          <Icon name="receive" size={18} />
+          <span>Record received payment</span>
+        </button>
       </section>
     </div>
   );
