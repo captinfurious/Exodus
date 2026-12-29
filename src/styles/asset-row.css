@@ -1,0 +1,152 @@
+.asset-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.asset-row--clickable {
+  cursor: pointer;
+}
+
+.asset-row--clickable:hover {
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+
+.asset-row--clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Logo */
+.asset-row__logo {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+}
+
+.asset-row__logo img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.asset-row__logo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+/* Name + symbol */
+.asset-row__ident {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.asset-row__name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asset-row__symbol {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+/* Price + change pill */
+.asset-row__price {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.asset-row__price-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 76px;
+  text-align: right;
+}
+
+.asset-row__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 66px;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-row__pill--up {
+  color: var(--green);
+  background: rgba(22, 199, 132, 0.12);
+}
+
+.asset-row__pill--down {
+  color: var(--red);
+  background: rgba(234, 57, 67, 0.12);
+}
+
+/* Holding (right-aligned) */
+.asset-row__holding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+.asset-row__holding-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.asset-row__holding-amount {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .asset-row__price-value {
+    min-width: 0;
+  }
+
+  .asset-row__holding {
+    flex-basis: 92px;
+    width: 92px;
+  }
+}

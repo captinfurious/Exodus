@@ -1,0 +1,424 @@
+.buy-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 980px;
+  padding: 4px 0 32px;
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.buy-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.buy-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.buy-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Cash bar ── */
+
+.buy-cash-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.buy-cash-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.buy-cash-icon {
+  color: var(--accent);
+}
+
+.buy-cash-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.buy-cash-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-add-money {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-grad);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.buy-add-money:hover {
+  opacity: 0.9;
+}
+
+.buy-add-money:active {
+  transform: scale(0.97);
+}
+
+.buy-add-money:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Asset picker ── */
+
+.buy-asset-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buy-picker-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.buy-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.buy-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.buy-picker-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.buy-picker-btn.is-active {
+  color: var(--text);
+  background: var(--accent-grad);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(108, 92, 231, 0.28);
+}
+
+.buy-picker-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  object-fit: contain;
+}
+
+.buy-picker-symbol {
+  white-space: nowrap;
+}
+
+/* ── Selected asset info ── */
+
+.buy-selected-asset {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.buy-asset-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: contain;
+  flex: none;
+}
+
+.buy-asset-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.buy-asset-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.buy-asset-price {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-asset-holding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.buy-asset-holding-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.buy-asset-holding-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Buy / Sell panels ── */
+
+.buy-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.buy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.buy-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.buy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.buy-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.buy-input-row {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 14px;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.buy-input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18);
+}
+
+.buy-input-prefix,
+.buy-input-suffix {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.buy-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-input::placeholder {
+  color: var(--text-dim);
+}
+
+/* remove number spinners */
+.buy-input::-webkit-outer-spin-button,
+.buy-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.buy-input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.buy-estimate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--panel-2);
+  border-radius: var(--radius-sm);
+}
+
+.buy-estimate-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.buy-estimate-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.buy-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.buy-action:hover {
+  opacity: 0.9;
+}
+
+.buy-action:active {
+  transform: scale(0.98);
+}
+
+.buy-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.buy-action-primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.buy-action-secondary {
+  background: var(--red);
+  color: #fff;
+}
+
+/* ── Feedback message ── */
+
+.buy-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.buy-message.is-success {
+  background: rgba(22, 199, 132, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(22, 199, 132, 0.25);
+}
+
+.buy-message.is-error {
+  background: rgba(234, 57, 67, 0.12);
+  color: var(--red);
+  border: 1px solid rgba(234, 57, 67, 0.25);
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 720px) {
+  .buy-title {
+    font-size: 22px;
+  }
+
+  .buy-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .buy-selected-asset {
+    flex-wrap: wrap;
+  }
+
+  .buy-cash-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buy-add-money {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,50 @@
+/* ==================================================================
+   tokens.css — design tokens & dark baseline for Exodus Clone.
+   Imported first in src/main.jsx, before global.css.
+   ================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg: #0b0d13;
+  --bg-elevated: #12151f;
+  --panel: #161a26;
+  --panel-2: #1c2130;
+
+  /* Borders */
+  --border: #232a3a;
+  --border-strong: #2f3850;
+
+  /* Text */
+  --text: #eef1f7;
+  --text-muted: #8b93a7;
+  --text-dim: #5b6479;
+
+  /* Accent */
+  --accent: #6c5ce7;
+  --accent-2: #4b7bec;
+  --accent-grad: linear-gradient(135deg, #6c5ce7, #4b7bec);
+
+  /* Semantic */
+  --green: #16c784;
+  --red: #ea3943;
+  --yellow: #f5b942;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+
+  /* Type */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout */
+  --sidebar-w: 232px;
+}
+
+/* Dark baseline — global.css layers the app gradient on top. */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
